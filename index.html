@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大数据突击刷题 · 推断答案版</title>
+    <title>大数据突击刷题 · 错题本版</title>
     <style>
         * {
             margin: 0;
@@ -35,7 +35,7 @@
             border-left: 4px solid #eab308;
             padding: 0.9rem 1.2rem;
             border-radius: 12px;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -55,20 +55,26 @@
             font-weight: 600;
             cursor: pointer;
             transition: 0.15s;
-            box-shadow: none;
         }
         .disclaimer-banner .toggle-btn:hover {
             background: #fef9c3;
         }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
         h1 {
-            font-size: 1.9rem;
+            font-size: 1.8rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             color: #0f172a;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            margin-bottom: 0.25rem;
         }
         h1 span {
             background: #2563eb;
@@ -77,27 +83,38 @@
             padding: 0.2rem 0.8rem;
             border-radius: 40px;
             font-weight: 500;
-            letter-spacing: 0.3px;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.8rem;
+        }
+        .nav-tabs button {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.15s;
+        }
+        .nav-tabs button.active {
+            background: #e0e7ff;
+            color: #1e40af;
         }
         .subhead {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.2rem;
             color: #475569;
             font-size: 0.95rem;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 1rem;
             flex-wrap: wrap;
             gap: 0.8rem;
-        }
-        .progress-badge {
-            background: #eef2ff;
-            padding: 0.3rem 1rem;
-            border-radius: 30px;
-            font-weight: 500;
-            color: #1e40af;
-            font-size: 0.9rem;
         }
         .stats {
             display: flex;
@@ -110,6 +127,14 @@
             font-size: 0.85rem;
             font-weight: 500;
         }
+        .progress-badge {
+            background: #eef2ff;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #1e40af;
+            font-size: 0.9rem;
+        }
         .question-card {
             background: #f8fafc;
             border-radius: 24px;
@@ -117,7 +142,10 @@
             margin-bottom: 1.6rem;
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-            transition: all 0.2s;
+            display: none; /* 默认隐藏，由 JS 控制显示 */
+        }
+        .question-card.active {
+            display: block;
         }
         .question-header {
             display: flex;
@@ -236,86 +264,67 @@
             justify-content: center;
             gap: 0.4rem;
         }
-        button:hover {
-            background: #1d4ed8;
-        }
-        button:active {
-            transform: scale(0.97);
-        }
+        button:hover { background: #1d4ed8; }
+        button:active { transform: scale(0.97); }
         button.secondary {
             background: #ffffff;
             color: #1e293b;
             border: 1px solid #cbd5e1;
             box-shadow: none;
         }
-        button.secondary:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
+        button.secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; background: #94a3b8; }
+        button.danger { background: #ef4444; box-shadow: 0 6px 12px -4px #ef444480; }
+        button.danger:hover { background: #dc2626; }
+
+        .nav-buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 0.8rem; }
+        .index-indicator { font-size: 0.9rem; background: #f1f5f9; padding: 0.3rem 1rem; border-radius: 30px; font-weight: 500; color: #334155; }
+        .fill-answer { display: flex; gap: 0.8rem; margin: 1rem 0 0.5rem; flex-wrap: wrap; }
+        .fill-answer input { flex: 1; padding: 0.9rem 1.2rem; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 1rem; background: white; transition: 0.15s; }
+        .fill-answer input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px #bfdbfe; }
+        .correct-answer { color: #15803d; background: #dcfce7; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; font-size: 0.85rem; margin-left: 0.5rem; }
+        .footer-note { margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: #64748b; }
+        .hidden-answer-mode .correct-answer, .hidden-answer-mode .feedback { display: none !important; }
+
+        /* 错题本特有样式 */
+        .wrong-book-view {
+            display: none;
         }
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-            background: #94a3b8;
+        .wrong-book-view.active {
+            display: block;
         }
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 1rem;
-            gap: 0.8rem;
+        .wrong-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
         }
-        .index-indicator {
+        .wrong-item .wrong-q {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #0f172a;
+        }
+        .wrong-item .wrong-info {
             font-size: 0.9rem;
-            background: #f1f5f9;
-            padding: 0.3rem 1rem;
-            border-radius: 30px;
-            font-weight: 500;
-            color: #334155;
-        }
-        .fill-answer {
-            display: flex;
-            gap: 0.8rem;
-            margin: 1rem 0 0.5rem;
-            flex-wrap: wrap;
-        }
-        .fill-answer input {
-            flex: 1;
-            padding: 0.9rem 1.2rem;
-            border-radius: 14px;
-            border: 1px solid #cbd5e1;
-            font-size: 1rem;
-            background: white;
-            transition: 0.15s;
-        }
-        .fill-answer input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px #bfdbfe;
-        }
-        .fill-feedback {
-            margin-top: 0.8rem;
-            font-weight: 500;
-        }
-        .correct-answer {
-            color: #15803d;
-            background: #dcfce7;
-            padding: 0.2rem 0.7rem;
-            border-radius: 20px;
-            display: inline-block;
-            font-size: 0.85rem;
-            margin-left: 0.5rem;
-        }
-        .footer-note {
-            margin-top: 1.5rem;
-            text-align: center;
-            font-size: 0.8rem;
             color: #64748b;
+            margin-bottom: 0.5rem;
         }
-        .hidden-answer-mode .correct-answer,
-        .hidden-answer-mode .feedback {
-            display: none !important;
+        .wrong-item .wrong-ans {
+            background: #f0fdf4;
+            color: #166534;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: inline-block;
+        }
+        .wrong-empty {
+            text-align: center;
+            padding: 3rem 0;
+            color: #94a3b8;
+            font-size: 1.1rem;
         }
         @media (max-width: 600px) {
             .app-container { padding: 1.2rem; }
@@ -327,41 +336,64 @@
 <body>
 <div class="app-container" id="appContainer">
     <div class="disclaimer-banner" id="disclaimerBanner">
-        <span>⚠️ 答案由AI推断，仅供参考。点击右侧切换纯练习模式。</span>
+        <span>⚠️ 答案由AI推断，仅供参考。进度自动保存在本地。</span>
         <button class="toggle-btn" id="toggleAnswerBtn">🔒 隐藏答案</button>
     </div>
-    <h1>📚 大数据突击 <span>推断版</span></h1>
-    <div class="subhead">
-        <div class="stats">
-            <span id="correctCount">✅ 0</span>
-            <span id="wrongCount">❌ 0</span>
-        </div>
-        <div class="progress-badge" id="progressText">1 / 30</div>
+
+    <div class="header-bar">
+        <h1>📚 大数据突击 <span>错题本版</span></h1>
     </div>
 
-    <div class="question-card" id="questionCard">
-        <div class="question-header">
-            <span class="chapter-tag" id="chapterTag">第八章 Hadoop</span>
-            <span class="q-type" id="qTypeTag">单选题</span>
+    <div class="nav-tabs">
+        <button id="tabPractice" class="active" onclick="switchTab('practice')">📝 刷题练习</button>
+        <button id="tabWrongBook" onclick="switchTab('wrongbook')">📕 我的错题本 (<span id="wrongCountBadge">0</span>)</button>
+    </div>
+
+    <!-- 刷题练习视图 -->
+    <div id="practiceView">
+        <div class="subhead">
+            <div class="stats">
+                <span id="correctCount">✅ 0</span>
+                <span id="wrongCount">❌ 0</span>
+            </div>
+            <div class="progress-badge" id="progressText">1 / 30</div>
         </div>
-        <div class="question-text" id="questionText">加载题目中…</div>
-        <div id="optionsContainer" class="options"></div>
-        <div id="fillContainer" class="fill-answer" style="display: none;"></div>
-        <div id="feedbackMessage" class="feedback"></div>
-        <div class="action-bar" id="actionBar">
-            <button id="checkBtn" class="primary">✅ 检查答案</button>
-            <button id="nextBtn" class="secondary">下一题 →</button>
-        </div>
-        <div class="nav-buttons">
-            <button id="prevBtn" class="secondary" disabled>← 上一题</button>
-            <span class="index-indicator" id="indexIndicator">1 / 30</span>
+
+        <div class="question-card active" id="questionCard">
+            <div class="question-header">
+                <span class="chapter-tag" id="chapterTag">加载中...</span>
+                <span class="q-type" id="qTypeTag">单选题</span>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div id="optionsContainer" class="options"></div>
+            <div id="fillContainer" class="fill-answer" style="display: none;"></div>
+            <div id="feedbackMessage" class="feedback"></div>
+            <div class="action-bar" id="actionBar">
+                <button id="checkBtn" class="primary">✅ 检查答案</button>
+                <button id="nextBtn" class="secondary">下一题 →</button>
+            </div>
+            <div class="nav-buttons">
+                <button id="prevBtn" class="secondary" disabled>← 上一题</button>
+                <span class="index-indicator" id="indexIndicator">1 / 30</span>
+            </div>
         </div>
     </div>
-    <div class="footer-note">答案由AI推断 · 刷题工具仅供辅助复习</div>
+
+    <!-- 错题本视图 -->
+    <div id="wrongbookView" class="wrong-book-view">
+        <div class="wrong-book-list" id="wrongBookList">
+            <!-- 错题列表将在这里生成 -->
+        </div>
+        <div style="text-align: right; margin-top: 1rem;" id="clearWrongBookContainer">
+            <button class="danger" onclick="clearAllWrongQuestions()">🗑️ 清空所有错题</button>
+        </div>
+    </div>
+
+    <div class="footer-note">答案由AI推断 · 数据保存在您本地浏览器</div>
 </div>
 
 <script>
-    // 题库数据（答案仍为AI推断，仅作参考）
+    // 题库数据（保留你之前的题库）
     const questions = [
         { chapter: "第八章 Hadoop", type: "单选", question: "Hadoop1.0 的核心组件 (仅指 MapReduce 和 HDFS, 不包括 Hadoop 生态系统内的 Pig、Hive、HBase 等其他组件), 下列哪项是它的不足?", options: ["抽象层次高", "表达能力有限, 抽象层次低, 需人工编码", "价格昂贵", "可维护性低"], answer: 1 },
         { chapter: "第八章 Hadoop", type: "单选", question: "下面哪个选项不属于 Hadoop1.0 的问题?", options: ["单一名称节点, 存在单点失效问题", "单一命名空间, 无法实现资源隔离", "资源管理效率低", "很难上手"], answer: 3 },
@@ -382,7 +414,7 @@
         { chapter: "第八章 Hadoop", type: "多选", question: "JobTracker 主要包括哪三大功能？", options: ["资源管理", "任务调度", "任务监控", "数据即服务"], answer: [0,1,2] },
         { chapter: "第八章 Hadoop", type: "多选", question: "YARN体系结构主要包括哪三部分？", options: ["ResourceManager", "NodeManager", "DataManager", "ApplicationMaster"], answer: [0,1,3] },
         { chapter: "第八章 Hadoop", type: "多选", question: "在YARN体系结构中，ApplicationMaster主要功能包括哪些？", options: ["当用户作业提交时，ApplicationMaster与ResourceManager协商获取资源，ResourceManager会以容器的形式为ApplicationMaster分配资源", "把获得的资源进一步分配给内部的各个任务（Map 任务或 Reduce 任务），实现资源的“二次分配”", "定时向 ResourceManager 发送 “心跳” 消息，报告资源的使用情况和应用的进度信息", "向 ResourceManager 汇报作业的资源使用情况和每个容器的运行状态"], answer: [0,1,2,3] },
-        { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系结构中包含了 3 个组件：____、____和____。", answer: "ResourceManager,NodeManager,ApplicationMaster", placeholder: "用逗号分隔，例如 ResourceManager,NodeManager,ApplicationMaster" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系结构中包含了 3 个组件：____、____和____。", answer: "ResourceManager,NodeManager,ApplicationMaster", placeholder: "用逗号分隔" },
         { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系中，____负责系统中所有应用程序的管理工作。", answer: "ResourceManager" },
         { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系中，____作为动态资源分配单位。", answer: "容器(Container)" },
         { chapter: "第八章 Hadoop", type: "填空", question: "到了 Hadoop2.0 以后，MapReduce1.0 中的资源管理调度功能，被单独分离出来形成了____。", answer: "YARN" },
@@ -446,11 +478,12 @@
 
     // 状态
     let currentIndex = 0;
-    let userAnswers = new Array(questions.length).fill(null); // 保存每道题的作答
-    let checkedStatus = new Array(questions.length).fill(false); // 是否已检查
+    let userAnswers = new Array(questions.length).fill(null);
+    let checkedStatus = new Array(questions.length).fill(false);
     let correctCount = 0;
     let wrongCount = 0;
-    let hideAnswerMode = false; // 默认显示答案（推断）
+    let hideAnswerMode = false;
+    let wrongBook = []; // 错题本数组，存储题目索引
 
     // DOM元素
     const chapterTag = document.getElementById('chapterTag');
@@ -468,9 +501,126 @@
     const wrongCountSpan = document.getElementById('wrongCount');
     const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
     const appContainer = document.getElementById('appContainer');
-    const disclaimerBanner = document.getElementById('disclaimerBanner');
+    const practiceView = document.getElementById('practiceView');
+    const wrongbookView = document.getElementById('wrongbookView');
+    const tabPractice = document.getElementById('tabPractice');
+    const tabWrongBook = document.getElementById('tabWrongBook');
+    const wrongBookList = document.getElementById('wrongBookList');
+    const wrongCountBadge = document.getElementById('wrongCountBadge');
+    const clearWrongBookContainer = document.getElementById('clearWrongBookContainer');
 
-    // 初始化渲染
+    // ---------------- 本地存储逻辑 ----------------
+    function loadData() {
+        const savedWrongBook = localStorage.getItem('bigdata_wrongbook');
+        if (savedWrongBook) {
+            try {
+                wrongBook = JSON.parse(savedWrongBook);
+                // 过滤掉可能无效的索引
+                wrongBook = wrongBook.filter(idx => idx >= 0 && idx < questions.length);
+            } catch(e) { wrongBook = []; }
+        }
+        const savedProgress = localStorage.getItem('bigdata_progress');
+        if (savedProgress) {
+            try {
+                const data = JSON.parse(savedProgress);
+                userAnswers = data.userAnswers || new Array(questions.length).fill(null);
+                checkedStatus = data.checkedStatus || new Array(questions.length).fill(false);
+                // 恢复统计
+                correctCount = 0;
+                wrongCount = 0;
+                for (let i = 0; i < questions.length; i++) {
+                    if (checkedStatus[i] && !hideAnswerMode) {
+                        if (evaluateAnswer(i, userAnswers[i])) correctCount++;
+                        else wrongCount++;
+                    }
+                }
+            } catch(e) {}
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('bigdata_wrongbook', JSON.stringify(wrongBook));
+        localStorage.setItem('bigdata_progress', JSON.stringify({
+            userAnswers: userAnswers,
+            checkedStatus: checkedStatus
+        }));
+    }
+
+    // 记录错题
+    function addToWrongBook(index) {
+        if (!wrongBook.includes(index)) {
+            wrongBook.push(index);
+            // 排序方便查看
+            wrongBook.sort((a,b)=>a-b);
+            saveData();
+            updateWrongBookUI();
+        }
+    }
+
+    // 移除错题
+    function removeFromWrongBook(index, event) {
+        if (event) event.stopPropagation();
+        wrongBook = wrongBook.filter(i => i !== index);
+        saveData();
+        updateWrongBookUI();
+        renderWrongBookList();
+    }
+
+    // 清空错题
+    function clearAllWrongQuestions() {
+        if (confirm('确定要清空所有错题吗？此操作不可恢复。')) {
+            wrongBook = [];
+            saveData();
+            updateWrongBookUI();
+            renderWrongBookList();
+        }
+    }
+
+    // ---------------- 渲染与交互逻辑 ----------------
+    function evaluateAnswer(index, ans) {
+        if (ans === null || ans === undefined) return false;
+        const q = questions[index];
+        if (q.type === '单选') return ans === q.answer;
+        if (q.type === '多选') {
+            if (!Array.isArray(ans)) return false;
+            const correct = q.answer;
+            if (ans.length !== correct.length) return false;
+            return ans.every((v, i) => v === correct[i]);
+        }
+        if (q.type === '填空') {
+            const userStr = String(ans).replace(/\s/g, '').toLowerCase();
+            const correctStr = String(q.answer).replace(/\s/g, '').toLowerCase();
+            return userStr === correctStr;
+        }
+        return false;
+    }
+
+    function recalcStats() {
+        correctCount = 0;
+        wrongCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (checkedStatus[i] && !hideAnswerMode) {
+                if (evaluateAnswer(i, userAnswers[i])) correctCount++;
+                else wrongCount++;
+            }
+        }
+        updateStatsDisplay();
+    }
+
+    function updateStatsDisplay() {
+        correctCountSpan.textContent = `✅ ${correctCount}`;
+        wrongCountSpan.textContent = `❌ ${wrongCount}`;
+    }
+
+    function updateWrongBookUI() {
+        wrongCountBadge.textContent = wrongBook.length;
+        if (wrongBook.length === 0) {
+            clearWrongBookContainer.style.display = 'none';
+        } else {
+            clearWrongBookContainer.style.display = 'block';
+        }
+    }
+
     function renderQuestion() {
         const q = questions[currentIndex];
         chapterTag.textContent = q.chapter;
@@ -479,7 +629,6 @@
         feedbackMessage.textContent = '';
         feedbackMessage.classList.remove('error');
 
-        // 清空
         optionsContainer.innerHTML = '';
         fillContainer.innerHTML = '';
         optionsContainer.style.display = 'none';
@@ -498,43 +647,32 @@
                 input.name = `q${currentIndex}`;
                 input.value = idx;
                 input.id = `opt_${currentIndex}_${idx}`;
-                // 恢复选中状态
                 if (savedAnswer !== null) {
                     if (q.type === '单选' && savedAnswer === idx) input.checked = true;
                     if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) input.checked = true;
                 }
-                // 如果是已检查且未隐藏答案，显示对错样式
                 if (isChecked && !hideAnswerMode) {
                     const correctAns = q.answer;
                     let isCorrectOption = false;
                     if (q.type === '单选') isCorrectOption = (idx === correctAns);
                     else if (q.type === '多选') isCorrectOption = correctAns.includes(idx);
-                    
                     const isSelected = q.type === '单选' ? (savedAnswer === idx) : (Array.isArray(savedAnswer) && savedAnswer.includes(idx));
-                    
                     if (isSelected && isCorrectOption) optionDiv.classList.add('correct');
                     else if (isSelected && !isCorrectOption) optionDiv.classList.add('wrong');
-                    else if (!isSelected && isCorrectOption) optionDiv.classList.add('correct'); // 高亮正确答案
-                } else if (isChecked && hideAnswerMode) {
-                    // 隐藏答案模式：不显示任何对错颜色
-                }
-                // 选中样式（如果未检查或隐藏答案模式下仍可看到选中）
-                if (savedAnswer !== null && !isChecked) {
+                    else if (!isSelected && isCorrectOption) optionDiv.classList.add('correct');
+                } else if (savedAnswer !== null && !isChecked) {
                     if (q.type === '单选' && savedAnswer === idx) optionDiv.classList.add('selected');
                     if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) optionDiv.classList.add('selected');
                 }
-                // 点击整行切换
+
                 optionDiv.addEventListener('click', (e) => {
                     if (e.target.tagName === 'INPUT') return;
                     input.checked = !input.checked;
                     input.dispatchEvent(new Event('change', { bubbles: true }));
                 });
                 input.addEventListener('change', () => {
-                    // 更新答案存储
                     if (q.type === '单选') {
-                        if (input.checked) {
-                            userAnswers[currentIndex] = idx;
-                        }
+                        if (input.checked) userAnswers[currentIndex] = idx;
                     } else {
                         let selected = userAnswers[currentIndex];
                         if (!Array.isArray(selected)) selected = [];
@@ -546,13 +684,11 @@
                         selected.sort((a,b)=>a-b);
                         userAnswers[currentIndex] = selected.length ? selected : null;
                     }
-                    // 移除之前检查状态？如果重新选择则重置该题检查状态
                     if (checkedStatus[currentIndex]) {
                         checkedStatus[currentIndex] = false;
-                        // 重新统计正确/错误（简单重建）
                         recalcStats();
                     }
-                    // 重新渲染以更新选中样式
+                    saveData();
                     renderQuestion();
                 });
                 const label = document.createElement('label');
@@ -575,9 +711,9 @@
                     checkedStatus[currentIndex] = false;
                     recalcStats();
                 }
+                saveData();
             });
             fillContainer.appendChild(input);
-            // 若已检查且未隐藏答案，显示正确答案
             if (isChecked && !hideAnswerMode) {
                 const answerSpan = document.createElement('span');
                 answerSpan.className = 'correct-answer';
@@ -586,11 +722,10 @@
             }
         }
 
-        // 更新按钮状态
         if (isChecked) {
             feedbackMessage.textContent = hideAnswerMode ? '已作答（答案已隐藏）' : '已检查';
             if (!hideAnswerMode) {
-                const correct = evaluateAnswer(currentIndex);
+                const correct = evaluateAnswer(currentIndex, userAnswers[currentIndex]);
                 feedbackMessage.textContent = correct ? '✅ 正确！' : '❌ 错误，请查看正确答案。';
                 feedbackMessage.classList.toggle('error', !correct);
             }
@@ -598,86 +733,44 @@
             feedbackMessage.textContent = '';
         }
 
-        // 检查按钮是否可用（有作答且未检查）
         const hasAnswer = userAnswers[currentIndex] !== null && 
                          (typeof userAnswers[currentIndex] === 'string' ? userAnswers[currentIndex].length > 0 : true);
         checkBtn.disabled = !hasAnswer || isChecked;
-
-        // 上一题/下一题
         prevBtn.disabled = currentIndex === 0;
         nextBtn.textContent = currentIndex === questions.length - 1 ? '完成' : '下一题 →';
-        nextBtn.disabled = false;
-
-        // 索引
         indexIndicator.textContent = `${currentIndex + 1} / ${questions.length}`;
         progressText.textContent = `${currentIndex + 1} / ${questions.length}`;
-        updateStatsDisplay();
     }
 
-    function evaluateAnswer(index) {
-        const q = questions[index];
-        const ans = userAnswers[index];
-        if (ans === null) return false;
-        if (q.type === '单选') return ans === q.answer;
-        if (q.type === '多选') {
-            if (!Array.isArray(ans)) return false;
-            const correct = q.answer;
-            if (ans.length !== correct.length) return false;
-            return ans.every((v, i) => v === correct[i]);
-        }
-        if (q.type === '填空') {
-            const userStr = String(ans).replace(/\s/g, '').toLowerCase();
-            const correctStr = String(q.answer).replace(/\s/g, '').toLowerCase();
-            // 对于多个填空，可以按逗号拆开比较；简单全等
-            return userStr === correctStr;
-        }
-        return false;
-    }
-
-    function recalcStats() {
-        // 重新计算所有已检查题目的正确/错误
-        correctCount = 0;
-        wrongCount = 0;
-        for (let i = 0; i < questions.length; i++) {
-            if (checkedStatus[i] && !hideAnswerMode) {
-                if (evaluateAnswer(i)) correctCount++;
-                else wrongCount++;
-            }
-        }
-        updateStatsDisplay();
-    }
-
-    function updateStatsDisplay() {
-        correctCountSpan.textContent = `✅ ${correctCount}`;
-        wrongCountSpan.textContent = `❌ ${wrongCount}`;
-    }
-
-    // 检查按钮
     checkBtn.addEventListener('click', () => {
         if (checkedStatus[currentIndex]) return;
         if (userAnswers[currentIndex] === null) return;
         checkedStatus[currentIndex] = true;
+        
         if (!hideAnswerMode) {
-            const correct = evaluateAnswer(currentIndex);
-            if (correct) correctCount++;
-            else wrongCount++;
+            const correct = evaluateAnswer(currentIndex, userAnswers[currentIndex]);
+            if (correct) {
+                correctCount++;
+                // 如果答对了，可以考虑从错题本移除（可选逻辑，这里不做自动移除，由用户自己删）
+            } else {
+                wrongCount++;
+                addToWrongBook(currentIndex); // 加入错题本
+            }
         }
         updateStatsDisplay();
-        renderQuestion(); // 重新渲染以显示正确/错误样式
+        saveData();
+        renderQuestion();
     });
 
-    // 下一题
     nextBtn.addEventListener('click', () => {
         if (currentIndex < questions.length - 1) {
             currentIndex++;
             renderQuestion();
         } else {
-            // 完成
-            alert(`练习完成！\n已检查题目中正确：${correctCount}，错误：${wrongCount}`);
+            alert(`练习完成！\n正确：${correctCount}，错误：${wrongCount}`);
         }
     });
 
-    // 上一题
     prevBtn.addEventListener('click', () => {
         if (currentIndex > 0) {
             currentIndex--;
@@ -685,30 +778,75 @@
         }
     });
 
-    // 切换隐藏答案
     toggleAnswerBtn.addEventListener('click', () => {
         hideAnswerMode = !hideAnswerMode;
         appContainer.classList.toggle('hidden-answer-mode', hideAnswerMode);
         if (hideAnswerMode) {
             toggleAnswerBtn.textContent = '👁️ 显示答案';
-            disclaimerBanner.querySelector('span').textContent = '纯练习模式：答案已隐藏。点击右侧恢复。';
-            // 重置统计显示（因为隐藏后不显示对错）
+            document.getElementById('disclaimerBanner').querySelector('span').textContent = '纯练习模式：答案已隐藏。点击右侧恢复。';
             correctCount = 0;
             wrongCount = 0;
             updateStatsDisplay();
         } else {
             toggleAnswerBtn.textContent = '🔒 隐藏答案';
-            disclaimerBanner.querySelector('span').textContent = '⚠️ 答案由AI推断，仅供参考。点击右侧切换纯练习模式。';
-            // 重新计算统计
+            document.getElementById('disclaimerBanner').querySelector('span').textContent = '⚠️ 答案由AI推断，仅供参考。进度自动保存在本地。';
             recalcStats();
         }
-        // 重新渲染当前题目以应用样式变化
         renderQuestion();
     });
 
+    // ---------------- 错题本视图 ----------------
+    function renderWrongBookList() {
+        if (wrongBook.length === 0) {
+            wrongBookList.innerHTML = '<div class="wrong-empty">🎉 太棒了！当前没有错题。</div>';
+            return;
+        }
+        let html = '';
+        wrongBook.forEach(index => {
+            const q = questions[index];
+            let answerText = '';
+            if (q.type === '单选') {
+                answerText = q.options[q.answer];
+            } else if (q.type === '多选') {
+                answerText = q.answer.map(idx => q.options[idx]).join('； ');
+            } else {
+                answerText = q.answer;
+            }
+            html += `
+                <div class="wrong-item">
+                    <div class="wrong-info">[${q.chapter}] ${q.type}</div>
+                    <div class="wrong-q">${q.question}</div>
+                    <div class="wrong-ans">参考答案：${answerText}</div>
+                    <div style="text-align: right;">
+                        <button class="secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="removeFromWrongBook(${index}, event)">移除</button>
+                    </div>
+                </div>
+            `;
+        });
+        wrongBookList.innerHTML = html;
+    }
+
+    function switchTab(tab) {
+        if (tab === 'practice') {
+            practiceView.style.display = 'block';
+            wrongbookView.classList.remove('active');
+            tabPractice.classList.add('active');
+            tabWrongBook.classList.remove('active');
+        } else {
+            practiceView.style.display = 'none';
+            wrongbookView.classList.add('active');
+            tabPractice.classList.remove('active');
+            tabWrongBook.classList.add('active');
+            renderWrongBookList();
+        }
+    }
+
     // 初始化
-    renderQuestion();
+    loadData();
     recalcStats();
+    updateWrongBookUI();
+    renderQuestion();
+    renderWrongBookList();
 </script>
 </body>
 </html>
