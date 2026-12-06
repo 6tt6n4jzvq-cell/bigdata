@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大数据突击刷题 · 推断答案版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .app-container {
+            max-width: 900px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.15), 0 8px 12px -4px rgba(0, 0, 0, 0.05);
+            padding: 1.8rem 2rem 2.5rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .disclaimer-banner {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            font-size: 0.95rem;
+            color: #854d0e;
+            font-weight: 500;
+        }
+        .disclaimer-banner .toggle-btn {
+            background: #ffffff;
+            border: 1px solid #eab308;
+            color: #854d0e;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: none;
+        }
+        .disclaimer-banner .toggle-btn:hover {
+            background: #fef9c3;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+        h1 span {
+            background: #2563eb;
+            color: white;
+            font-size: 0.9rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            color: #475569;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .progress-badge {
+            background: #eef2ff;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #1e40af;
+            font-size: 0.9rem;
+        }
+        .stats {
+            display: flex;
+            gap: 1rem;
+        }
+        .stats span {
+            background: #f1f5f9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .question-card {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 1.8rem 1.8rem 1.6rem;
+            margin-bottom: 1.6rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+        .chapter-tag {
+            background: #0f172a;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .q-type {
+            font-size: 0.75rem;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #334155;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.9rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .option:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .option.selected {
+            background: #dbeafe;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        .option.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 2px #bbf7d0;
+        }
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 2px #fecaca;
+        }
+        .option input {
+            margin-top: 0.2rem;
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: #2563eb;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+        .feedback {
+            margin-top: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            min-height: 1.6rem;
+            color: #15803d;
+        }
+        .feedback.error {
+            color: #b91c1c;
+        }
+        .action-bar {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+            margin-top: 0.8rem;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.8rem;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 6px 12px -4px #2563eb80;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        button.secondary {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            box-shadow: none;
+        }
+        button.secondary:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            background: #94a3b8;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            gap: 0.8rem;
+        }
+        .index-indicator {
+            font-size: 0.9rem;
+            background: #f1f5f9;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #334155;
+        }
+        .fill-answer {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1rem 0 0.5rem;
+            flex-wrap: wrap;
+        }
+        .fill-answer input {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: white;
+            transition: 0.15s;
+        }
+        .fill-answer input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #bfdbfe;
+        }
+        .fill-feedback {
+            margin-top: 0.8rem;
+            font-weight: 500;
+        }
+        .correct-answer {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+        .footer-note {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .hidden-answer-mode .correct-answer,
+        .hidden-answer-mode .feedback {
+            display: none !important;
+        }
+        @media (max-width: 600px) {
+            .app-container { padding: 1.2rem; }
+            .question-text { font-size: 1.1rem; }
+            .option { padding: 0.7rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <div class="disclaimer-banner" id="disclaimerBanner">
+        <span>⚠️ 答案由AI推断，仅供参考。点击右侧切换纯练习模式。</span>
+        <button class="toggle-btn" id="toggleAnswerBtn">🔒 隐藏答案</button>
+    </div>
+    <h1>📚 大数据突击 <span>推断版</span></h1>
+    <div class="subhead">
+        <div class="stats">
+            <span id="correctCount">✅ 0</span>
+            <span id="wrongCount">❌ 0</span>
+        </div>
+        <div class="progress-badge" id="progressText">1 / 30</div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <div class="question-header">
+            <span class="chapter-tag" id="chapterTag">第八章 Hadoop</span>
+            <span class="q-type" id="qTypeTag">单选题</span>
+        </div>
+        <div class="question-text" id="questionText">加载题目中…</div>
+        <div id="optionsContainer" class="options"></div>
+        <div id="fillContainer" class="fill-answer" style="display: none;"></div>
+        <div id="feedbackMessage" class="feedback"></div>
+        <div class="action-bar" id="actionBar">
+            <button id="checkBtn" class="primary">✅ 检查答案</button>
+            <button id="nextBtn" class="secondary">下一题 →</button>
+        </div>
+        <div class="nav-buttons">
+            <button id="prevBtn" class="secondary" disabled>← 上一题</button>
+            <span class="index-indicator" id="indexIndicator">1 / 30</span>
+        </div>
+    </div>
+    <div class="footer-note">答案由AI推断 · 刷题工具仅供辅助复习</div>
+</div>
+
+<script>
+    // 题库数据（答案仍为AI推断，仅作参考）
+    const questions = [
+        { chapter: "第八章 Hadoop", type: "单选", question: "Hadoop1.0 的核心组件 (仅指 MapReduce 和 HDFS, 不包括 Hadoop 生态系统内的 Pig、Hive、HBase 等其他组件), 下列哪项是它的不足?", options: ["抽象层次高", "表达能力有限, 抽象层次低, 需人工编码", "价格昂贵", "可维护性低"], answer: 1 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下面哪个选项不属于 Hadoop1.0 的问题?", options: ["单一名称节点, 存在单点失效问题", "单一命名空间, 无法实现资源隔离", "资源管理效率低", "很难上手"], answer: 3 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下列哪项是 Hadoop 生态系统中 Spark 的功能?", options: ["处理大规模数据的脚本语言", "工作流和协作服务引擎, 协调 Hadoop 上运行的不同任务", "不支持 DAG 作业的计算框架", "基于内存的分布式并行编程框架, 具有较高的实时性, 并且较好支持迭代计算"], answer: 3 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "在 Hadoop 生态系统中, Kafka 主要解决 Hadoop 中存在哪些的问题?", options: ["Hadoop 生态系统中各个组件和其他产品之间缺乏统一的、高效的数据交换中介", "不同的 MapReduce 任务之间存在重复操作, 降低了效率", "延迟高, 而且不适合执行迭代计算", "抽象层次低，需要手工编写大量代码"], answer: 0 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下列哪一个不属于 HDFS1.0 中存在的问题？", options: ["无法水平扩展", "单点故障问题", "单一命名空间", "系统整体性能受限于单个名称节点的吞吐量"], answer: 0 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "关于 HDFS Federation 的设计的描述，哪个是错误的？", options: ["属于不同命名空间的块可以构成同一个“块池”", "HDFS Federation 中，所有名称节点会共享底层的数据节点存储资源，数据节点向所有名称节点汇报", "设计了多个相互独立的名称节点", "HDFS 的命名服务能够水平扩展"], answer: 0 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下列关于 MapReduce1.0 的描述，错误的是？", options: ["JobTracker“大包大揽”导致任务过重", "不存在单点故障", "容易出现内存溢出（分配资源只考虑 MapReduce 任务数，不考虑 CPU、内存）", "资源划分不合理（强制划分为 slot，包括 Map slot 和 Reduce slot）"], answer: 1 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下列哪个不属于 YARN 体系结构中 ResourceManager 的功能？", options: ["处理客户端请求", "监控 NodeManager", "资源分配与调度", "处理来自 ApplicationMaster 的命令"], answer: 3 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "下列哪个不属于YARN体系结构中ApplicationMaster的功能？", options: ["任务调度、监控与容错", "为应用程序申请资源", "将申请的资源分配给内部任务", "处理来自 ResourceManger 的命令"], answer: 3 },
+        { chapter: "第八章 Hadoop", type: "单选", question: "HDFS的HA（高可用）是指（ ）", options: ["HDFS 的数据备份机制", "HDFS 的故障恢复机制", "HDFS 的数据读写性能优化", "HDFS 的数据压缩算法"], answer: 1 },
+        { chapter: "第八章 Hadoop", type: "多选", question: "下列选项中，哪些属于 Hadoop1.0 的核心组件的不足之处？", options: ["实时性差（适合批处理，不支持实时交互式）", "资源浪费（Map 和 Reduce 分两阶段执行）", "执行迭代操作效率低", "难以看到程序整体逻辑"], answer: [0,1,2,3] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "Hadoop 的优化与发展主要体现在哪几个方面？", options: ["Hadoop 自身核心组件 MapReduce 的架构设计改进", "Hadoop 自身核心组件 HDFS 的架构设计改进", "Hadoop 生态系统其它组件的不断丰富", "Hadoop 生态系统减少不必要的组件，整合系统"], answer: [0,1,2] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "下列哪些属于 Hadoop2.0 相对于 Hadoop1.0 的改进？", options: ["设计了 HDFS HA", "提供名称节点热备机制", "设计了 HDFS Federation, 管理多个命名空间", "设计了新的资源管理框架 YARN"], answer: [0,1,2,3] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "下面哪个属于不断完善的 Hadoop 生态系统中的组件？", options: ["Pig", "Tez", "Kafka", "DN8"], answer: [0,1,2] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "HDFS1.0 主要存在哪些问题？", options: ["单点故障问题", "不可以水平扩展", "单个名称节点难以提供不同程序之间的隔离性", "系统整体性能受限于单个名称节点的吞吐量"], answer: [0,1,2,3] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "HDFS Federation 相对于 HDFS1.0 的优势主要体现在哪里？", options: ["能够解决单点故障问题", "HDFS 集群扩展性", "性能更高效", "良好的隔离性"], answer: [1,2,3] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "JobTracker 主要包括哪三大功能？", options: ["资源管理", "任务调度", "任务监控", "数据即服务"], answer: [0,1,2] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "YARN体系结构主要包括哪三部分？", options: ["ResourceManager", "NodeManager", "DataManager", "ApplicationMaster"], answer: [0,1,3] },
+        { chapter: "第八章 Hadoop", type: "多选", question: "在YARN体系结构中，ApplicationMaster主要功能包括哪些？", options: ["当用户作业提交时，ApplicationMaster与ResourceManager协商获取资源，ResourceManager会以容器的形式为ApplicationMaster分配资源", "把获得的资源进一步分配给内部的各个任务（Map 任务或 Reduce 任务），实现资源的“二次分配”", "定时向 ResourceManager 发送 “心跳” 消息，报告资源的使用情况和应用的进度信息", "向 ResourceManager 汇报作业的资源使用情况和每个容器的运行状态"], answer: [0,1,2,3] },
+        { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系结构中包含了 3 个组件：____、____和____。", answer: "ResourceManager,NodeManager,ApplicationMaster", placeholder: "用逗号分隔，例如 ResourceManager,NodeManager,ApplicationMaster" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系中，____负责系统中所有应用程序的管理工作。", answer: "ResourceManager" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "YARN 体系中，____作为动态资源分配单位。", answer: "容器(Container)" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "到了 Hadoop2.0 以后，MapReduce1.0 中的资源管理调度功能，被单独分离出来形成了____。", answer: "YARN" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "HDFS HA 主要解决了____。", answer: "单点故障问题" },
+        { chapter: "第八章 Hadoop", type: "填空", question: "HDFS HA 集群设置两个名称节点，____和____。", answer: "Active NameNode,Standby NameNode" },
+        { chapter: "第九章 Hive", type: "单选", question: "下面哪个不可能是 Hive 的执行引擎：", options: ["MapReduce", "Tez", "Storm", "Spark"], answer: 2 },
+        { chapter: "第九章 Hive", type: "单选", question: "以下哪个不是数据仓库的特性：", options: ["面向主题的", "集成的", "动态变化的", "反映历史变化的"], answer: 2 },
+        { chapter: "第九章 Hive", type: "单选", question: "下面关于 Hive 的描述错误的是：", options: ["Hive 是一个构建在 Hadoop 之上的数据仓库工具", "Hive 是由 Facebook 公司开发的", "Hive 在某种程度上可以看作是用户编程接口，其本身并不存储和处理数据", "Hive 定义了简单的类似 SQL 的查询语言——HiveQL，它与大部分 SQL 语法无法兼容"], answer: 3 },
+        { chapter: "第九章 Hive", type: "单选", question: "下面关于 Hive 的描述错误的是：", options: ["HBase 与 Hive 的功能是互补的，它实现了 Hive 不能提供的功能", "当采用 MapReduce 作为执行引擎时，用 HiveQL 语句编写的处理逻辑，最终都要转化为 MapReduce 任务来运行", "Hive 一般用于处理静态数据，主要是 BI 报表数据", "Hive 主要是用于满足实时数据流的处理需求"], answer: 3 },
+        { chapter: "第九章 Hive", type: "单选", question: "关于Hive和传统关系数据库的对比分析，下面描述错误的是：", options: ["Hive 一般依赖于分布式文件系统 HDFS，而传统数据库则依赖于本地文件系统", "传统的关系数据库可以针对多个列构建复杂的索引，Hive不支持索引", "Hive 和传统关系数据库都支持分区", "传统关系数据库很难实现横向扩展，Hive 具有很好的水平扩展性"], answer: 1 },
+        { chapter: "第九章 Hive", type: "单选", question: "以下哪个不是 Hive 的用户接口模块:", options: ["PMI", "HWI (Hive Web Interface)", "JDBC/ODBC", "Thrift Server"], answer: 0 },
+        { chapter: "第九章 Hive", type: "多选", question: "下列说法正确的是：", options: ["数据仓库 Hive 不需要借助于 HDFS 就可以完成数据的存储", "Impala 和 Hive、HDFS、HBase 等工具可以统一部署在一个 Hadoop 平台上", "Hive 本身不存储和处理数据，依赖 HDFS 存储数据，依赖 MapReduce 处理数据", "HiveQL 语法与传统的 SQL 语法很相似"], answer: [1,2,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "以下属于 Hive 的基本数据类型是:", options: ["TINYINT", "FLOAT", "STRING", "BINARY"], answer: [0,1,2,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "数据仓库Hive的执行引擎可以是：", options: ["Tez", "MapReduce", "Pig", "Spark"], answer: [0,1,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "以下哪些是数据仓库的特性：", options: ["面向主题的 (Subject Oriented)", "集成的 (Integrated)", "相对稳定的 (Non-Volatile)", "反映历史变化"], answer: [0,1,2,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "传统数据仓库面临哪些挑战：", options: ["无法满足快速增长的海量数据存储需求", "无法有效处理不同类型的数据", "具有很强的扩展性", "计算和处理能力不足"], answer: [0,1,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "Hadoop生态系统中Hive与其他部分的关系的描述正确的是：", options: ["HDFS作为高可靠的底层存储，用来存储Hive的海量数据", "MapReduce 对这些海量数据进行批处理，实现 Hive 的高性能计算", "当采用 MapReduce 作为 Hive 的执行引擎时，用 HiveQL 语句编写的处理逻辑，最终都要转化为 MapReduce 任务来运行", "HBase与Hive的功能是互补的，它实现了Hive不能提供的功能"], answer: [0,1,2,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "关于Hive与传统关系数据库的对比分析，下面描述正确的是：", options: ["在数据存储方面，Hive一般依赖于分布式文件系统HDFS，而传统数据库则依赖于本地文件系统", "在索引方面, 传统的关系数据库可以针对多个列构建复杂的索引, 大幅度提升数据查询性能, 而 Hive 不像传统的关系型数据库那样有键的概念, 它只能提供有限的索引功能", "在分区方面, 传统的数据库提供分区功能来改善大型表以及具有各种访问模式的表的可伸缩性、可管理性, 以及提高数据库效率; Hive 不支持分区功能", "在执行引擎方面, 传统的关系数据库依赖自身的执行引擎, 而 Hive 则依赖于 MapReduce、Tez 和 Spark 等执行引擎"], answer: [0,1,3] },
+        { chapter: "第九章 Hive", type: "多选", question: "Hive 主要由哪三个模块组成:", options: ["用户接口模块", "用户查询模块", "驱动模块", "元数据存储模块"], answer: [0,2,3] },
+        { chapter: "第九章 Hive", type: "填空", question: "Hive 可以快速实现简单的 MapReduce 作业, 主要通过自身组件把______转换成______作业来实现。", answer: "HiveQL,MapReduce" },
+        { chapter: "第九章 Hive", type: "填空", question: "Hive 是一个构建于 Hadoop 顶层的______工具。", answer: "数据仓库" },
+        { chapter: "第九章 Hive", type: "填空", question: "Hive 中的驱动模块 (Driver) 包括______、______、______ 等", answer: "解析器,编译器,优化器" },
+        { chapter: "第九章 Hive", type: "填空", question: "Hive 主要由 3 个模块组成, 分别是: ______、______、______。", answer: "用户接口模块,驱动模块,元数据存储模块" },
+        { chapter: "第十章 Spark", type: "单选", question: "下列关于 Spark 的描述, 错误的是哪一项?", options: ["Spark 最初由美国加州伯克利大学 (UCBerkeley) 的 AMP 实验室于 2009 年开发", "Spark在2014年打破了Hadoop保持的基准排序纪录", "Spark用十分之一的计算资源，获得了比Hadoop快3倍的速度", "Spark运行模式单一"], answer: 3 },
+        { chapter: "第十章 Spark", type: "单选", question: "下列关于Spark的描述，错误的是哪一项？", options: ["使用DAG执行引擎以支持循环数据流与内存计算", "可运行于独立的集群模式中，可运行于Hadoop中，也可运行于AmazonEC2等云环境中", "支持使用 Scala、Java、Python 和 R 语言进行编程，但是不可以通过 Spark Shell 进行交互式编程", "可运行于独立的集群模式中，可运行于Hadoop中，也可运行于AmazonEC2等云环境中"], answer: 2 },
+        { chapter: "第十章 Spark", type: "单选", question: "下列说法哪项有误？", options: ["相对于Spark来说，使用Hadoop进行迭代计算非常耗资源", "Spark将数据载入内存后，之后的迭代计算都可以直接使用内存中的中间结果作运算，避免了从磁盘中频繁读取数据", "Hadoop的设计遵循“一个软件栈满足不同应用场景”的理念", "Spark可以部署在资源管理器YARN之上，提供一站式的大数据解决方案"], answer: 2 },
+        { chapter: "第十章 Spark", type: "单选", question: "在Spark生态系统组件的应用场景中，下列哪项说法是错误的？", options: ["Spark应用在复杂的批量数据处理", "Spark SQL是基于历史数据的交互式查询", "Spark Streaming 是基于历史数据的数据挖掘", "GraphX是图结构数据的处理"], answer: 2 },
+        { chapter: "第十章 Spark", type: "单选", question: "下列说法错误的是？", options: ["RDD (Resilient Distributed Dataset) 是运行在工作节点 (WorkerNode) 的一个进程，负责运行 Task", "Application 是用户编写的 Spark 应用程序", "一个 Job 包含多个 RDD 及作用于相应 RDD 上的各种操作", "Directed Acyclic Graph 反映 RDD 之间的依赖关系"], answer: 0 },
+        { chapter: "第十章 Spark", type: "单选", question: "下列关于 RDD 说法，描述有误的是？", options: ["一个 RDD 就是一个分布式对象集合，本质上是一个只读的分区记录集合", "每个 RDD 可分成多个分区，每个分区就是一个数据集片段", "RDD 是可以直接修改的", "RDD 提供了一种高度受限的共享内存模型"], answer: 2 },
+        { chapter: "第十章 Spark", type: "单选", question: "Spark 生态系统组件 Spark Streaming 的应用场景是？", options: ["基于历史数据的数据挖掘", "图结构数据的处理", "基于历史数据的交互式查询", "基于实时数据流的数据处理"], answer: 3 },
+        { chapter: "第十章 Spark", type: "单选", question: "Spark 生态系统组件 MLlib 的应用场景是？", options: ["图结构数据的处理", "基于历史数据的交互式查询", "基于实时数据流的数据处理", "基于历史数据的数据挖掘"], answer: 3 },
+        { chapter: "第十章 Spark", type: "多选", question: "Spark 具有以下哪几个主要特点？", options: ["运行速度快", "容易使用", "通用性", "运行模式单一"], answer: [0,1,2] },
+        { chapter: "第十章 Spark", type: "多选", question: "下列哪些选项属于 Hadoop 的缺点？", options: ["表达能力有限", "磁盘 IO 开销大", "延迟高", "在前一个任务执行完成之前，其他任务就无法开始，难以胜任复杂、多阶段的计算任务"], answer: [0,1,2,3] },
+        { chapter: "第十章 Spark", type: "多选", question: "下列说法中，哪些选项描述正确？", options: ["Spark 在借鉴 Hadoop MapReduce 优点的同时，很好地解决了 MapReduce 所面临的问题", "Spark 的计算模式也属于 MapReduce，但不局限于 Map 和 Reduce 操作", "Hadoop MapReduce 编程模型比 Spark 更灵活", "Hadoop MapReduce 提供了内存计算，可将中间结果放到内存中，对于迭代运算效率更高"], answer: [0,1] },
+        { chapter: "第十章 Spark", type: "多选", question: "在实际应用中，大数据处理主要包括以下哪三个类型？", options: ["复杂的批量数据处理：通常时间跨度在数十分钟到数小时之间", "基于历史数据的交互式查询：通常时间跨度在数十秒到数分钟之间", "基于实时数据流的数据处理：通常时间跨度在数十秒到数分钟之间", "基于实时数据流的数据处理：通常时间跨度在数百毫秒到数秒之间"], answer: [0,1,3] },
+        { chapter: "第十章 Spark", type: "多选", question: "在实际应用中，当采用多种计算架构来满足不同应用场景需求时，大数据处理难免会带来哪些问题？", options: ["不同场景之间输入输出数据无法做到无缝共享，通常需要进行数据格式的转换", "不同的软件需要不同的开发和维护团队", "需要较高的使用成本", "比较难以对同一个集群中的各个系统进行统一的资源协调和分配"], answer: [0,1,2,3] },
+        { chapter: "第十章 Spark", type: "多选", question: "与 Hadoop MapReduce 计算框架相比，Spark 所采用的 Executor 具有哪些优点？", options: ["利用多线程来执行具体的任务，减少任务的启动开销", "Executor 中有一个 BlockManager 存储模块，有效减少 IO 开销", "提供了一种高度受限的共享内存模型", "不同场景之间输入输出 data 能做到无缝共享"], answer: [0,1] },
+        { chapter: "第十章 Spark", type: "多选", question: "Spark 运行架构具有以下哪些特点？", options: ["每个 Application 都有自己专属的 Executor 进程，并且该进程在 Application 运行期间一直驻留", "Executor 进程以多线程的方式运行 Task", "Spark 运行过程与资源管理器无关，只要能够获取 Executor 进程并保持通信即可", "Task 采用了数据本地性和推测执行等优化机制"], answer: [0,1,2,3] },
+        { chapter: "第十章 Spark", type: "多选", question: "Spark 采用 RDD 以后能够实现高效计算的原因主要在于？", options: ["高效的容错性", "中间结果持久化到内存，数据在内存中的多个", "存放的数据可以是 Java 对象，避免了不必要的对象序列化和反序列化", "采用数据复制实现容错"], answer: [0,1,2] },
+        { chapter: "第十章 Spark", type: "多选", question: "Spark 支持哪三种不同类型的部署方式？", options: ["Standalone (类似于 MapReduce1.0, slot 为资源分配单位)", "Spark on Mesos (和 Spark 有血缘关系, 更好支持 Mesos)", "Spark on YARN", "Spark on HDFS"], answer: [0,1,2] },
+        { chapter: "第十章 Spark", type: "填空", question: "Spark 支持____、____、____三种不同类型的部署方式。", answer: "Standalone,Spark on Mesos,Spark on YARN" },
+        { chapter: "第十章 Spark", type: "填空", question: "Spark 根据 DAG 中的____, 把一个作业分成多个阶段。", answer: "宽依赖" },
+        { chapter: "第十章 Spark", type: "填空", question: "RDD 提供了一组丰富的操作以支持常见的数据运算, 分为____和____两种类型。", answer: "Transformation,Action" },
+        { chapter: "第十章 Spark", type: "填空", question: "窄依赖与宽依赖二者主要区别在于是否包含____操作。", answer: "Shuffle" },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列关于流计算的说法,哪项是错误的?", options: ["实时获取来自不同数据源的海量数据, 经过实时分析处理, 获得有价值的信息", "流计算秉承一个基本理念, 即数据的价值随着时间的流逝而降低", "对于一个流计算系统来说, 它应该支持 TB 级甚至是 PB 级的数据规模", "流计算只需要保证较低的延迟时间, 即只达到秒级别即可处理一切问题"], answer: 3 },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列关于数据处理流程,说法有误的是?", options: ["在传统的数据处理流程中, 存储的数据是旧的", "在传统的数据处理流程中, 需要用户主动发出查询来获取结果", "传统的数据处理流程, 需要先采集数据并存储在关系数据库等数据管理系统中", "流计算的处理流程一般包含三个阶段: 数据实时采集、数据批量计算、实时查询服务"], answer: 3 },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列哪项不属于流计算的处理流程的三个阶段？", options: ["数据实时采集", "数据批量采集", "数据实时计算", "实时查询服务"], answer: 1 },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列哪一项不属于 Storm 的特点？", options: ["支持各种编程语言：Storm 支持使用各种编程语言来定义任务", "容错性：Storm 需要人工进行故障节点的重启、任务的重新分配", "可扩展性：Storm 的并行特性使其可以运行在分布式集群中", "免费、开源：Storm 是一款开源框架，可以免费使用"], answer: 1 },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列关于 Storm 和 Hadoop 架构组件功能对应关系，哪个是错误的？", options: ["Hadoop Job 对应 Storm Topology", "Hadoop TaskTracker 对应 Storm Supervisor", "Hadoop JobTracker 对应 Storm Spout", "Hadoop Reduce 对应 Storm Bolt"], answer: 2 },
+        { chapter: "第十一章 流计算", type: "单选", question: "下列哪个说法是错误的？", options: ["从编程的灵活性来讲，Storm 是比较理想的选择，它使用 Apache Thrift，可以用任何编程语言来编写拓扑结构 (Topology)", "Spark Streaming 可以实现毫秒级的流计算", "Spark Streaming 无法实现毫秒级的流计算", "在 Spark 上可以统一部署 Spark SQL, Spark Streaming、MLlib, GraphX 等组件，提供便捷的一体化编程模型"], answer: 2 },
+        { chapter: "第十一章 流计算", type: "多选", question: "流数据具有以下哪些特征？", options: ["数据快速持续到达，潜在大小也许是无穷无尽的", "数据来源众多，格式复杂", "注重数据的整体价值，不过分关注个别数据", "系统可以控制将要处理的新到达的数据元素的顺序"], answer: [0,1,2] },
+        { chapter: "第十一章 流计算", type: "多选", question: "下列关于批量计算和实时计算的说法，正确的有？", options: ["批量计算：充裕时间处理静态数据，如 Hadoop", "静态数据不适合采用批量计算，因为它不适合用传统的关系模型建模", "流数据必须采用实时计算", "流数据的响应时间一般为秒级，甚至需要毫秒级"], answer: [0,2,3] },
+        { chapter: "第十一章 流计算", type: "多选", question: "对于一个流计算系统来说，它应达到以下哪些需求？", options: ["高性能：处理大数据的基本要求，如每秒处理几十万条数据", "实时性：保证较低的延迟时间，达到秒级别，甚至是毫秒级别", "分布式：支持大数据的基本架构，必须能够平滑扩展", "可靠性：能可靠地处理流数据"], answer: [0,1,2,3] },
+        { chapter: "第十一章 流计算", type: "多选", question: "下列关于流计算与 Hadoop 的说法，正确的有？", options: ["Hadoop 擅长批处理，不适合流计算", "MapReduce 是专门面向静态数据的批量处理的", "Hadoop 设计的初衷是面向大规模数据的批量处理", "MapReduce 不适合用于处理持续到达的动态数据"], answer: [0,1,2,3] },
+        { chapter: "第十一章 流计算", type: "多选", question: "下列关于流处理系统与传统的数据处理系统的描述，正确的有？", options: ["流处理系统处理的是实时的数据，而传统的数据处理系统处理的是预先存储好的静态数据", "用户通过流处理系统获取的是实时结果，而通过传统的数据处理系统，获取的是过去某一时刻的结果", "流处理系统无需用户主动发出查询，实时查询服务可以主动将结果推送给用户", "传统的数据处理系统无需用户主动发出查询，批量查询服务可以主动将结果推送给用户"], answer: [0,1,2] },
+        { chapter: "第十一章 流计算", type: "多选", question: "下列关于 Spark Streaming 与 Storm 的描述，哪些是正确的？", options: ["Spark Streaming 无法实现毫秒级的流计算", "Storm 可以实现毫秒级响应", "Storm 无法用于实时计算", "Spark Streaming 采用的小批量处理的方式使得它可以同时兼容批量和实时数据处理的逻辑和算法"], answer: [0,1,3] },
+        { chapter: "第十一章 流计算", type: "填空", question: "静态数据和流数据的处理存在两种模式，分别是：___、___。", answer: "批量计算,实时计算" },
+        { chapter: "第十一章 流计算", type: "填空", question: "数据总体上可以分为___和___两种类型。", answer: "静态数据,流数据" },
+        { chapter: "第十一章 流计算", type: "填空", question: "数据采集系统的基本架构分为___、___、___三个部分。", answer: "采集器,适配器,存储器" },
+    ];
+
+    // 状态
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null); // 保存每道题的作答
+    let checkedStatus = new Array(questions.length).fill(false); // 是否已检查
+    let correctCount = 0;
+    let wrongCount = 0;
+    let hideAnswerMode = false; // 默认显示答案（推断）
+
+    // DOM元素
+    const chapterTag = document.getElementById('chapterTag');
+    const qTypeTag = document.getElementById('qTypeTag');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const fillContainer = document.getElementById('fillContainer');
+    const feedbackMessage = document.getElementById('feedbackMessage');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const indexIndicator = document.getElementById('indexIndicator');
+    const progressText = document.getElementById('progressText');
+    const correctCountSpan = document.getElementById('correctCount');
+    const wrongCountSpan = document.getElementById('wrongCount');
+    const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
+    const appContainer = document.getElementById('appContainer');
+    const disclaimerBanner = document.getElementById('disclaimerBanner');
+
+    // 初始化渲染
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        chapterTag.textContent = q.chapter;
+        qTypeTag.textContent = q.type;
+        questionText.textContent = q.question;
+        feedbackMessage.textContent = '';
+        feedbackMessage.classList.remove('error');
+
+        // 清空
+        optionsContainer.innerHTML = '';
+        fillContainer.innerHTML = '';
+        optionsContainer.style.display = 'none';
+        fillContainer.style.display = 'none';
+
+        const savedAnswer = userAnswers[currentIndex];
+        const isChecked = checkedStatus[currentIndex];
+
+        if (q.type === '单选' || q.type === '多选') {
+            optionsContainer.style.display = 'flex';
+            q.options.forEach((opt, idx) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                const input = document.createElement('input');
+                input.type = q.type === '单选' ? 'radio' : 'checkbox';
+                input.name = `q${currentIndex}`;
+                input.value = idx;
+                input.id = `opt_${currentIndex}_${idx}`;
+                // 恢复选中状态
+                if (savedAnswer !== null) {
+                    if (q.type === '单选' && savedAnswer === idx) input.checked = true;
+                    if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) input.checked = true;
+                }
+                // 如果是已检查且未隐藏答案，显示对错样式
+                if (isChecked && !hideAnswerMode) {
+                    const correctAns = q.answer;
+                    let isCorrectOption = false;
+                    if (q.type === '单选') isCorrectOption = (idx === correctAns);
+                    else if (q.type === '多选') isCorrectOption = correctAns.includes(idx);
+                    
+                    const isSelected = q.type === '单选' ? (savedAnswer === idx) : (Array.isArray(savedAnswer) && savedAnswer.includes(idx));
+                    
+                    if (isSelected && isCorrectOption) optionDiv.classList.add('correct');
+                    else if (isSelected && !isCorrectOption) optionDiv.classList.add('wrong');
+                    else if (!isSelected && isCorrectOption) optionDiv.classList.add('correct'); // 高亮正确答案
+                } else if (isChecked && hideAnswerMode) {
+                    // 隐藏答案模式：不显示任何对错颜色
+                }
+                // 选中样式（如果未检查或隐藏答案模式下仍可看到选中）
+                if (savedAnswer !== null && !isChecked) {
+                    if (q.type === '单选' && savedAnswer === idx) optionDiv.classList.add('selected');
+                    if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) optionDiv.classList.add('selected');
+                }
+                // 点击整行切换
+                optionDiv.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'INPUT') return;
+                    input.checked = !input.checked;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                input.addEventListener('change', () => {
+                    // 更新答案存储
+                    if (q.type === '单选') {
+                        if (input.checked) {
+                            userAnswers[currentIndex] = idx;
+                        }
+                    } else {
+                        let selected = userAnswers[currentIndex];
+                        if (!Array.isArray(selected)) selected = [];
+                        if (input.checked) {
+                            if (!selected.includes(idx)) selected.push(idx);
+                        } else {
+                            selected = selected.filter(i => i !== idx);
+                        }
+                        selected.sort((a,b)=>a-b);
+                        userAnswers[currentIndex] = selected.length ? selected : null;
+                    }
+                    // 移除之前检查状态？如果重新选择则重置该题检查状态
+                    if (checkedStatus[currentIndex]) {
+                        checkedStatus[currentIndex] = false;
+                        // 重新统计正确/错误（简单重建）
+                        recalcStats();
+                    }
+                    // 重新渲染以更新选中样式
+                    renderQuestion();
+                });
+                const label = document.createElement('label');
+                label.htmlFor = `opt_${currentIndex}_${idx}`;
+                label.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+                optionDiv.appendChild(input);
+                optionDiv.appendChild(label);
+                optionsContainer.appendChild(optionDiv);
+            });
+        } else if (q.type === '填空') {
+            fillContainer.style.display = 'flex';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = q.placeholder || '输入答案…';
+            input.id = `fill_${currentIndex}`;
+            if (savedAnswer) input.value = savedAnswer;
+            input.addEventListener('input', (e) => {
+                userAnswers[currentIndex] = e.target.value.trim() || null;
+                if (checkedStatus[currentIndex]) {
+                    checkedStatus[currentIndex] = false;
+                    recalcStats();
+                }
+            });
+            fillContainer.appendChild(input);
+            // 若已检查且未隐藏答案，显示正确答案
+            if (isChecked && !hideAnswerMode) {
+                const answerSpan = document.createElement('span');
+                answerSpan.className = 'correct-answer';
+                answerSpan.textContent = `参考答案: ${q.answer}`;
+                fillContainer.appendChild(answerSpan);
+            }
+        }
+
+        // 更新按钮状态
+        if (isChecked) {
+            feedbackMessage.textContent = hideAnswerMode ? '已作答（答案已隐藏）' : '已检查';
+            if (!hideAnswerMode) {
+                const correct = evaluateAnswer(currentIndex);
+                feedbackMessage.textContent = correct ? '✅ 正确！' : '❌ 错误，请查看正确答案。';
+                feedbackMessage.classList.toggle('error', !correct);
+            }
+        } else {
+            feedbackMessage.textContent = '';
+        }
+
+        // 检查按钮是否可用（有作答且未检查）
+        const hasAnswer = userAnswers[currentIndex] !== null && 
+                         (typeof userAnswers[currentIndex] === 'string' ? userAnswers[currentIndex].length > 0 : true);
+        checkBtn.disabled = !hasAnswer || isChecked;
+
+        // 上一题/下一题
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.textContent = currentIndex === questions.length - 1 ? '完成' : '下一题 →';
+        nextBtn.disabled = false;
+
+        // 索引
+        indexIndicator.textContent = `${currentIndex + 1} / ${questions.length}`;
+        progressText.textContent = `${currentIndex + 1} / ${questions.length}`;
+        updateStatsDisplay();
+    }
+
+    function evaluateAnswer(index) {
+        const q = questions[index];
+        const ans = userAnswers[index];
+        if (ans === null) return false;
+        if (q.type === '单选') return ans === q.answer;
+        if (q.type === '多选') {
+            if (!Array.isArray(ans)) return false;
+            const correct = q.answer;
+            if (ans.length !== correct.length) return false;
+            return ans.every((v, i) => v === correct[i]);
+        }
+        if (q.type === '填空') {
+            const userStr = String(ans).replace(/\s/g, '').toLowerCase();
+            const correctStr = String(q.answer).replace(/\s/g, '').toLowerCase();
+            // 对于多个填空，可以按逗号拆开比较；简单全等
+            return userStr === correctStr;
+        }
+        return false;
+    }
+
+    function recalcStats() {
+        // 重新计算所有已检查题目的正确/错误
+        correctCount = 0;
+        wrongCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (checkedStatus[i] && !hideAnswerMode) {
+                if (evaluateAnswer(i)) correctCount++;
+                else wrongCount++;
+            }
+        }
+        updateStatsDisplay();
+    }
+
+    function updateStatsDisplay() {
+        correctCountSpan.textContent = `✅ ${correctCount}`;
+        wrongCountSpan.textContent = `❌ ${wrongCount}`;
+    }
+
+    // 检查按钮
+    checkBtn.addEventListener('click', () => {
+        if (checkedStatus[currentIndex]) return;
+        if (userAnswers[currentIndex] === null) return;
+        checkedStatus[currentIndex] = true;
+        if (!hideAnswerMode) {
+            const correct = evaluateAnswer(currentIndex);
+            if (correct) correctCount++;
+            else wrongCount++;
+        }
+        updateStatsDisplay();
+        renderQuestion(); // 重新渲染以显示正确/错误样式
+    });
+
+    // 下一题
+    nextBtn.addEventListener('click', () => {
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        } else {
+            // 完成
+            alert(`练习完成！\n已检查题目中正确：${correctCount}，错误：${wrongCount}`);
+        }
+    });
+
+    // 上一题
+    prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    });
+
+    // 切换隐藏答案
+    toggleAnswerBtn.addEventListener('click', () => {
+        hideAnswerMode = !hideAnswerMode;
+        appContainer.classList.toggle('hidden-answer-mode', hideAnswerMode);
+        if (hideAnswerMode) {
+            toggleAnswerBtn.textContent = '👁️ 显示答案';
+            disclaimerBanner.querySelector('span').textContent = '纯练习模式：答案已隐藏。点击右侧恢复。';
+            // 重置统计显示（因为隐藏后不显示对错）
+            correctCount = 0;
+            wrongCount = 0;
+            updateStatsDisplay();
+        } else {
+            toggleAnswerBtn.textContent = '🔒 隐藏答案';
+            disclaimerBanner.querySelector('span').textContent = '⚠️ 答案由AI推断，仅供参考。点击右侧切换纯练习模式。';
+            // 重新计算统计
+            recalcStats();
+        }
+        // 重新渲染当前题目以应用样式变化
+        renderQuestion();
+    });
+
+    // 初始化
+    renderQuestion();
+    recalcStats();
+</script>
+</body>
+</html>
