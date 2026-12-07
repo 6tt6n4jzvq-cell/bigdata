@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大数据突击刷题 · 错题本版</title>
+    <title>大数据突击刷题 · 终极版</title>
     <style>
         * {
             margin: 0;
@@ -142,7 +142,7 @@
             margin-bottom: 1.6rem;
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-            display: none; /* 默认隐藏，由 JS 控制显示 */
+            display: none;
         }
         .question-card.active {
             display: block;
@@ -286,13 +286,8 @@
         .footer-note { margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: #64748b; }
         .hidden-answer-mode .correct-answer, .hidden-answer-mode .feedback { display: none !important; }
 
-        /* 错题本特有样式 */
-        .wrong-book-view {
-            display: none;
-        }
-        .wrong-book-view.active {
-            display: block;
-        }
+        .wrong-book-view { display: none; }
+        .wrong-book-view.active { display: block; }
         .wrong-item {
             background: #ffffff;
             border: 1px solid #e2e8f0;
@@ -301,31 +296,10 @@
             margin-bottom: 1rem;
             box-shadow: 0 2px 6px rgba(0,0,0,0.02);
         }
-        .wrong-item .wrong-q {
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-            color: #0f172a;
-        }
-        .wrong-item .wrong-info {
-            font-size: 0.9rem;
-            color: #64748b;
-            margin-bottom: 0.5rem;
-        }
-        .wrong-item .wrong-ans {
-            background: #f0fdf4;
-            color: #166534;
-            padding: 0.5rem 0.8rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-bottom: 0.8rem;
-            display: inline-block;
-        }
-        .wrong-empty {
-            text-align: center;
-            padding: 3rem 0;
-            color: #94a3b8;
-            font-size: 1.1rem;
-        }
+        .wrong-item .wrong-q { font-weight: 600; margin-bottom: 0.8rem; color: #0f172a; }
+        .wrong-item .wrong-info { font-size: 0.9rem; color: #64748b; margin-bottom: 0.5rem; }
+        .wrong-item .wrong-ans { background: #f0fdf4; color: #166534; padding: 0.5rem 0.8rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.8rem; display: inline-block; }
+        .wrong-empty { text-align: center; padding: 3rem 0; color: #94a3b8; font-size: 1.1rem; }
         @media (max-width: 600px) {
             .app-container { padding: 1.2rem; }
             .question-text { font-size: 1.1rem; }
@@ -341,7 +315,7 @@
     </div>
 
     <div class="header-bar">
-        <h1>📚 大数据突击 <span>错题本版</span></h1>
+        <h1>📚 大数据突击 <span>终极版</span></h1>
     </div>
 
     <div class="nav-tabs">
@@ -381,9 +355,7 @@
 
     <!-- 错题本视图 -->
     <div id="wrongbookView" class="wrong-book-view">
-        <div class="wrong-book-list" id="wrongBookList">
-            <!-- 错题列表将在这里生成 -->
-        </div>
+        <div class="wrong-book-list" id="wrongBookList"></div>
         <div style="text-align: right; margin-top: 1rem;" id="clearWrongBookContainer">
             <button class="danger" onclick="clearAllWrongQuestions()">🗑️ 清空所有错题</button>
         </div>
@@ -393,7 +365,7 @@
 </div>
 
 <script>
-    // 题库数据（保留你之前的题库）
+    // 题库数据（保留原题库）
     const questions = [
         { chapter: "第八章 Hadoop", type: "单选", question: "Hadoop1.0 的核心组件 (仅指 MapReduce 和 HDFS, 不包括 Hadoop 生态系统内的 Pig、Hive、HBase 等其他组件), 下列哪项是它的不足?", options: ["抽象层次高", "表达能力有限, 抽象层次低, 需人工编码", "价格昂贵", "可维护性低"], answer: 1 },
         { chapter: "第八章 Hadoop", type: "单选", question: "下面哪个选项不属于 Hadoop1.0 的问题?", options: ["单一名称节点, 存在单点失效问题", "单一命名空间, 无法实现资源隔离", "资源管理效率低", "很难上手"], answer: 3 },
@@ -483,7 +455,7 @@
     let correctCount = 0;
     let wrongCount = 0;
     let hideAnswerMode = false;
-    let wrongBook = []; // 错题本数组，存储题目索引
+    let wrongBook = []; 
 
     // DOM元素
     const chapterTag = document.getElementById('chapterTag');
@@ -515,7 +487,6 @@
         if (savedWrongBook) {
             try {
                 wrongBook = JSON.parse(savedWrongBook);
-                // 过滤掉可能无效的索引
                 wrongBook = wrongBook.filter(idx => idx >= 0 && idx < questions.length);
             } catch(e) { wrongBook = []; }
         }
@@ -525,6 +496,10 @@
                 const data = JSON.parse(savedProgress);
                 userAnswers = data.userAnswers || new Array(questions.length).fill(null);
                 checkedStatus = data.checkedStatus || new Array(questions.length).fill(false);
+                // 恢复上次答题位置
+                if (data.currentIndex !== undefined && data.currentIndex >= 0 && data.currentIndex < questions.length) {
+                    currentIndex = data.currentIndex;
+                }
                 // 恢复统计
                 correctCount = 0;
                 wrongCount = 0;
@@ -534,7 +509,7 @@
                         else wrongCount++;
                     }
                 }
-            } catch(e) {}
+            } catch(e) { console.error("加载进度失败", e); }
         }
     }
 
@@ -542,22 +517,20 @@
         localStorage.setItem('bigdata_wrongbook', JSON.stringify(wrongBook));
         localStorage.setItem('bigdata_progress', JSON.stringify({
             userAnswers: userAnswers,
-            checkedStatus: checkedStatus
+            checkedStatus: checkedStatus,
+            currentIndex: currentIndex // 保存当前题号
         }));
     }
 
-    // 记录错题
     function addToWrongBook(index) {
         if (!wrongBook.includes(index)) {
             wrongBook.push(index);
-            // 排序方便查看
             wrongBook.sort((a,b)=>a-b);
             saveData();
             updateWrongBookUI();
         }
     }
 
-    // 移除错题
     function removeFromWrongBook(index, event) {
         if (event) event.stopPropagation();
         wrongBook = wrongBook.filter(i => i !== index);
@@ -566,7 +539,6 @@
         renderWrongBookList();
     }
 
-    // 清空错题
     function clearAllWrongQuestions() {
         if (confirm('确定要清空所有错题吗？此操作不可恢复。')) {
             wrongBook = [];
@@ -614,13 +586,10 @@
 
     function updateWrongBookUI() {
         wrongCountBadge.textContent = wrongBook.length;
-        if (wrongBook.length === 0) {
-            clearWrongBookContainer.style.display = 'none';
-        } else {
-            clearWrongBookContainer.style.display = 'block';
-        }
+        clearWrongBookContainer.style.display = wrongBook.length === 0 ? 'none' : 'block';
     }
 
+    // 修复 Bug：统一按钮状态管理和复选框/单选框回显
     function renderQuestion() {
         const q = questions[currentIndex];
         chapterTag.textContent = q.chapter;
@@ -647,16 +616,21 @@
                 input.name = `q${currentIndex}`;
                 input.value = idx;
                 input.id = `opt_${currentIndex}_${idx}`;
+                
+                // 回显选中状态
                 if (savedAnswer !== null) {
                     if (q.type === '单选' && savedAnswer === idx) input.checked = true;
                     if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) input.checked = true;
                 }
+
                 if (isChecked && !hideAnswerMode) {
                     const correctAns = q.answer;
                     let isCorrectOption = false;
                     if (q.type === '单选') isCorrectOption = (idx === correctAns);
                     else if (q.type === '多选') isCorrectOption = correctAns.includes(idx);
+                    
                     const isSelected = q.type === '单选' ? (savedAnswer === idx) : (Array.isArray(savedAnswer) && savedAnswer.includes(idx));
+                    
                     if (isSelected && isCorrectOption) optionDiv.classList.add('correct');
                     else if (isSelected && !isCorrectOption) optionDiv.classList.add('wrong');
                     else if (!isSelected && isCorrectOption) optionDiv.classList.add('correct');
@@ -670,6 +644,7 @@
                     input.checked = !input.checked;
                     input.dispatchEvent(new Event('change', { bubbles: true }));
                 });
+                
                 input.addEventListener('change', () => {
                     if (q.type === '单选') {
                         if (input.checked) userAnswers[currentIndex] = idx;
@@ -684,6 +659,7 @@
                         selected.sort((a,b)=>a-b);
                         userAnswers[currentIndex] = selected.length ? selected : null;
                     }
+                    // 如果更改了答案，取消检查状态
                     if (checkedStatus[currentIndex]) {
                         checkedStatus[currentIndex] = false;
                         recalcStats();
@@ -691,6 +667,7 @@
                     saveData();
                     renderQuestion();
                 });
+
                 const label = document.createElement('label');
                 label.htmlFor = `opt_${currentIndex}_${idx}`;
                 label.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
@@ -733,8 +710,19 @@
             feedbackMessage.textContent = '';
         }
 
-        const hasAnswer = userAnswers[currentIndex] !== null && 
-                         (typeof userAnswers[currentIndex] === 'string' ? userAnswers[currentIndex].length > 0 : true);
+        // 核心修复：判断是否具有合法答案
+        let hasAnswer = false;
+        const ans = userAnswers[currentIndex];
+        if (ans !== null && ans !== undefined) {
+            if (typeof ans === 'string') {
+                hasAnswer = ans.trim().length > 0; // 填空题只要有非空字符即可
+            } else if (Array.isArray(ans)) {
+                hasAnswer = ans.length > 0; // 多选题至少选一个
+            } else {
+                hasAnswer = true; // 单选答案（数字）
+            }
+        }
+
         checkBtn.disabled = !hasAnswer || isChecked;
         prevBtn.disabled = currentIndex === 0;
         nextBtn.textContent = currentIndex === questions.length - 1 ? '完成' : '下一题 →';
@@ -751,7 +739,6 @@
             const correct = evaluateAnswer(currentIndex, userAnswers[currentIndex]);
             if (correct) {
                 correctCount++;
-                // 如果答对了，可以考虑从错题本移除（可选逻辑，这里不做自动移除，由用户自己删）
             } else {
                 wrongCount++;
                 addToWrongBook(currentIndex); // 加入错题本
@@ -765,6 +752,7 @@
     nextBtn.addEventListener('click', () => {
         if (currentIndex < questions.length - 1) {
             currentIndex++;
+            saveData(); // 保存题号
             renderQuestion();
         } else {
             alert(`练习完成！\n正确：${correctCount}，错误：${wrongCount}`);
@@ -774,6 +762,7 @@
     prevBtn.addEventListener('click', () => {
         if (currentIndex > 0) {
             currentIndex--;
+            saveData(); // 保存题号
             renderQuestion();
         }
     });
