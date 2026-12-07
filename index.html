@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大数据突击刷题 · 终极版</title>
+    <title>大数据突击刷题 · 错题重做版</title>
     <style>
         * {
             margin: 0;
@@ -286,20 +286,13 @@
         .footer-note { margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: #64748b; }
         .hidden-answer-mode .correct-answer, .hidden-answer-mode .feedback { display: none !important; }
 
+        /* 错题重做特有样式 */
         .wrong-book-view { display: none; }
         .wrong-book-view.active { display: block; }
-        .wrong-item {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 1.2rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-        }
-        .wrong-item .wrong-q { font-weight: 600; margin-bottom: 0.8rem; color: #0f172a; }
-        .wrong-item .wrong-info { font-size: 0.9rem; color: #64748b; margin-bottom: 0.5rem; }
-        .wrong-item .wrong-ans { background: #f0fdf4; color: #166534; padding: 0.5rem 0.8rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.8rem; display: inline-block; }
+        .wrong-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
         .wrong-empty { text-align: center; padding: 3rem 0; color: #94a3b8; font-size: 1.1rem; }
+        .retry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 1rem; background: #eff6ff; border-radius: 16px; border: 1px solid #bfdbfe; }
+        .retry-header h3 { color: #1e40af; font-size: 1.1rem; }
         @media (max-width: 600px) {
             .app-container { padding: 1.2rem; }
             .question-text { font-size: 1.1rem; }
@@ -315,12 +308,13 @@
     </div>
 
     <div class="header-bar">
-        <h1>📚 大数据突击 <span>终极版</span></h1>
+        <h1>📚 大数据突击 <span id="modeTag">普通版</span></h1>
+        <button id="exitRetryBtn" class="danger" style="display: none;" onclick="exitRetryMode()">退出重做</button>
     </div>
 
     <div class="nav-tabs">
         <button id="tabPractice" class="active" onclick="switchTab('practice')">📝 刷题练习</button>
-        <button id="tabWrongBook" onclick="switchTab('wrongbook')">📕 我的错题本 (<span id="wrongCountBadge">0</span>)</button>
+        <button id="tabWrongBook" onclick="switchTab('wrongbook')">📕 错题重做 (<span id="wrongCountBadge">0</span>)</button>
     </div>
 
     <!-- 刷题练习视图 -->
@@ -355,9 +349,11 @@
 
     <!-- 错题本视图 -->
     <div id="wrongbookView" class="wrong-book-view">
-        <div class="wrong-book-list" id="wrongBookList"></div>
-        <div style="text-align: right; margin-top: 1rem;" id="clearWrongBookContainer">
-            <button class="danger" onclick="clearAllWrongQuestions()">🗑️ 清空所有错题</button>
+        <div id="wrongBookEmpty" class="wrong-empty" style="display: none;">🎉 太棒了！当前没有错题。</div>
+        <div id="wrongBookActions" class="wrong-actions" style="display: none;">
+            <button class="primary" onclick="startRetryMode(false)">🔄 按顺序重做错题</button>
+            <button class="primary" style="background: #8b5cf6; box-shadow: 0 6px 12px -4px #8b5cf680;" onclick="startRetryMode(true)">🔀 乱序重做全部错题</button>
+            <button class="secondary" onclick="clearAllWrongQuestions()">🗑️ 清空所有错题</button>
         </div>
     </div>
 
@@ -365,7 +361,7 @@
 </div>
 
 <script>
-    // 题库数据（保留原题库）
+    // 题库数据
     const questions = [
         { chapter: "第八章 Hadoop", type: "单选", question: "Hadoop1.0 的核心组件 (仅指 MapReduce 和 HDFS, 不包括 Hadoop 生态系统内的 Pig、Hive、HBase 等其他组件), 下列哪项是它的不足?", options: ["抽象层次高", "表达能力有限, 抽象层次低, 需人工编码", "价格昂贵", "可维护性低"], answer: 1 },
         { chapter: "第八章 Hadoop", type: "单选", question: "下面哪个选项不属于 Hadoop1.0 的问题?", options: ["单一名称节点, 存在单点失效问题", "单一命名空间, 无法实现资源隔离", "资源管理效率低", "很难上手"], answer: 3 },
@@ -448,7 +444,7 @@
         { chapter: "第十一章 流计算", type: "填空", question: "数据采集系统的基本架构分为___、___、___三个部分。", answer: "采集器,适配器,存储器" },
     ];
 
-    // 状态
+    // 全局状态
     let currentIndex = 0;
     let userAnswers = new Array(questions.length).fill(null);
     let checkedStatus = new Array(questions.length).fill(false);
@@ -456,6 +452,11 @@
     let wrongCount = 0;
     let hideAnswerMode = false;
     let wrongBook = []; 
+    
+    // 重做模式状态
+    let isRetryMode = false;
+    let retryQuestions = []; // 当前重做的题目索引序列
+    let retryIndex = 0; // 当前做到重做序列的第几题
 
     // DOM元素
     const chapterTag = document.getElementById('chapterTag');
@@ -477,9 +478,11 @@
     const wrongbookView = document.getElementById('wrongbookView');
     const tabPractice = document.getElementById('tabPractice');
     const tabWrongBook = document.getElementById('tabWrongBook');
-    const wrongBookList = document.getElementById('wrongBookList');
     const wrongCountBadge = document.getElementById('wrongCountBadge');
-    const clearWrongBookContainer = document.getElementById('clearWrongBookContainer');
+    const modeTag = document.getElementById('modeTag');
+    const exitRetryBtn = document.getElementById('exitRetryBtn');
+    const wrongBookEmpty = document.getElementById('wrongBookEmpty');
+    const wrongBookActions = document.getElementById('wrongBookActions');
 
     // ---------------- 本地存储逻辑 ----------------
     function loadData() {
@@ -496,11 +499,9 @@
                 const data = JSON.parse(savedProgress);
                 userAnswers = data.userAnswers || new Array(questions.length).fill(null);
                 checkedStatus = data.checkedStatus || new Array(questions.length).fill(false);
-                // 恢复上次答题位置
                 if (data.currentIndex !== undefined && data.currentIndex >= 0 && data.currentIndex < questions.length) {
                     currentIndex = data.currentIndex;
                 }
-                // 恢复统计
                 correctCount = 0;
                 wrongCount = 0;
                 for (let i = 0; i < questions.length; i++) {
@@ -518,7 +519,7 @@
         localStorage.setItem('bigdata_progress', JSON.stringify({
             userAnswers: userAnswers,
             checkedStatus: checkedStatus,
-            currentIndex: currentIndex // 保存当前题号
+            currentIndex: currentIndex
         }));
     }
 
@@ -531,24 +532,15 @@
         }
     }
 
-    function removeFromWrongBook(index, event) {
-        if (event) event.stopPropagation();
-        wrongBook = wrongBook.filter(i => i !== index);
-        saveData();
-        updateWrongBookUI();
-        renderWrongBookList();
-    }
-
     function clearAllWrongQuestions() {
         if (confirm('确定要清空所有错题吗？此操作不可恢复。')) {
             wrongBook = [];
             saveData();
             updateWrongBookUI();
-            renderWrongBookList();
         }
     }
 
-    // ---------------- 渲染与交互逻辑 ----------------
+    // ---------------- 核心渲染与交互逻辑 ----------------
     function evaluateAnswer(index, ans) {
         if (ans === null || ans === undefined) return false;
         const q = questions[index];
@@ -567,18 +559,6 @@
         return false;
     }
 
-    function recalcStats() {
-        correctCount = 0;
-        wrongCount = 0;
-        for (let i = 0; i < questions.length; i++) {
-            if (checkedStatus[i] && !hideAnswerMode) {
-                if (evaluateAnswer(i, userAnswers[i])) correctCount++;
-                else wrongCount++;
-            }
-        }
-        updateStatsDisplay();
-    }
-
     function updateStatsDisplay() {
         correctCountSpan.textContent = `✅ ${correctCount}`;
         wrongCountSpan.textContent = `❌ ${wrongCount}`;
@@ -586,12 +566,26 @@
 
     function updateWrongBookUI() {
         wrongCountBadge.textContent = wrongBook.length;
-        clearWrongBookContainer.style.display = wrongBook.length === 0 ? 'none' : 'block';
+        if (wrongBook.length === 0) {
+            wrongBookEmpty.style.display = 'block';
+            wrongBookActions.style.display = 'none';
+        } else {
+            wrongBookEmpty.style.display = 'none';
+            wrongBookActions.style.display = 'flex';
+        }
     }
 
-    // 修复 Bug：统一按钮状态管理和复选框/单选框回显
     function renderQuestion() {
-        const q = questions[currentIndex];
+        // 确定当前要渲染的题目索引
+        let qIndex = isRetryMode ? retryQuestions[retryIndex] : currentIndex;
+        
+        // 如果重做模式下没有题了（越界）
+        if (isRetryMode && qIndex === undefined) {
+            exitRetryMode();
+            return;
+        }
+
+        const q = questions[qIndex];
         chapterTag.textContent = q.chapter;
         qTypeTag.textContent = q.type;
         questionText.textContent = q.question;
@@ -603,9 +597,11 @@
         optionsContainer.style.display = 'none';
         fillContainer.style.display = 'none';
 
-        const savedAnswer = userAnswers[currentIndex];
-        const isChecked = checkedStatus[currentIndex];
-
+        // 在重做模式下，强制重置答案和状态（因为每次重做都是全新的）
+        const savedAnswer = userAnswers[qIndex];
+        const isChecked = isRetryMode ? checkedStatus[qIndex] : checkedStatus[qIndex]; // 这里如果不区分，用同一套数据也行，但重做最好清空
+        // 为了简单起见，重做模式我们复用用户原本的答案，但检查后如果对了就移除错题本
+        
         if (q.type === '单选' || q.type === '多选') {
             optionsContainer.style.display = 'flex';
             q.options.forEach((opt, idx) => {
@@ -613,11 +609,10 @@
                 optionDiv.className = 'option';
                 const input = document.createElement('input');
                 input.type = q.type === '单选' ? 'radio' : 'checkbox';
-                input.name = `q${currentIndex}`;
+                input.name = `q${qIndex}`;
                 input.value = idx;
-                input.id = `opt_${currentIndex}_${idx}`;
+                input.id = `opt_${qIndex}_${idx}`;
                 
-                // 回显选中状态
                 if (savedAnswer !== null) {
                     if (q.type === '单选' && savedAnswer === idx) input.checked = true;
                     if (q.type === '多选' && Array.isArray(savedAnswer) && savedAnswer.includes(idx)) input.checked = true;
@@ -647,9 +642,9 @@
                 
                 input.addEventListener('change', () => {
                     if (q.type === '单选') {
-                        if (input.checked) userAnswers[currentIndex] = idx;
+                        if (input.checked) userAnswers[qIndex] = idx;
                     } else {
-                        let selected = userAnswers[currentIndex];
+                        let selected = userAnswers[qIndex];
                         if (!Array.isArray(selected)) selected = [];
                         if (input.checked) {
                             if (!selected.includes(idx)) selected.push(idx);
@@ -657,19 +652,18 @@
                             selected = selected.filter(i => i !== idx);
                         }
                         selected.sort((a,b)=>a-b);
-                        userAnswers[currentIndex] = selected.length ? selected : null;
+                        userAnswers[qIndex] = selected.length ? selected : null;
                     }
-                    // 如果更改了答案，取消检查状态
-                    if (checkedStatus[currentIndex]) {
-                        checkedStatus[currentIndex] = false;
-                        recalcStats();
+                    if (checkedStatus[qIndex]) {
+                        checkedStatus[qIndex] = false;
+                        if (!isRetryMode) recalcStats();
                     }
                     saveData();
                     renderQuestion();
                 });
 
                 const label = document.createElement('label');
-                label.htmlFor = `opt_${currentIndex}_${idx}`;
+                label.htmlFor = `opt_${qIndex}_${idx}`;
                 label.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
                 optionDiv.appendChild(input);
                 optionDiv.appendChild(label);
@@ -680,13 +674,13 @@
             const input = document.createElement('input');
             input.type = 'text';
             input.placeholder = q.placeholder || '输入答案…';
-            input.id = `fill_${currentIndex}`;
+            input.id = `fill_${qIndex}`;
             if (savedAnswer) input.value = savedAnswer;
             input.addEventListener('input', (e) => {
-                userAnswers[currentIndex] = e.target.value.trim() || null;
-                if (checkedStatus[currentIndex]) {
-                    checkedStatus[currentIndex] = false;
-                    recalcStats();
+                userAnswers[qIndex] = e.target.value.trim() || null;
+                if (checkedStatus[qIndex]) {
+                    checkedStatus[qIndex] = false;
+                    if (!isRetryMode) recalcStats();
                 }
                 saveData();
             });
@@ -702,7 +696,7 @@
         if (isChecked) {
             feedbackMessage.textContent = hideAnswerMode ? '已作答（答案已隐藏）' : '已检查';
             if (!hideAnswerMode) {
-                const correct = evaluateAnswer(currentIndex, userAnswers[currentIndex]);
+                const correct = evaluateAnswer(qIndex, userAnswers[qIndex]);
                 feedbackMessage.textContent = correct ? '✅ 正确！' : '❌ 错误，请查看正确答案。';
                 feedbackMessage.classList.toggle('error', !correct);
             }
@@ -710,38 +704,66 @@
             feedbackMessage.textContent = '';
         }
 
-        // 核心修复：判断是否具有合法答案
         let hasAnswer = false;
-        const ans = userAnswers[currentIndex];
+        const ans = userAnswers[qIndex];
         if (ans !== null && ans !== undefined) {
-            if (typeof ans === 'string') {
-                hasAnswer = ans.trim().length > 0; // 填空题只要有非空字符即可
-            } else if (Array.isArray(ans)) {
-                hasAnswer = ans.length > 0; // 多选题至少选一个
-            } else {
-                hasAnswer = true; // 单选答案（数字）
-            }
+            if (typeof ans === 'string') hasAnswer = ans.trim().length > 0;
+            else if (Array.isArray(ans)) hasAnswer = ans.length > 0;
+            else hasAnswer = true;
         }
 
         checkBtn.disabled = !hasAnswer || isChecked;
-        prevBtn.disabled = currentIndex === 0;
-        nextBtn.textContent = currentIndex === questions.length - 1 ? '完成' : '下一题 →';
-        indexIndicator.textContent = `${currentIndex + 1} / ${questions.length}`;
-        progressText.textContent = `${currentIndex + 1} / ${questions.length}`;
+        
+        // 导航按钮逻辑
+        if (isRetryMode) {
+            prevBtn.disabled = retryIndex === 0;
+            nextBtn.textContent = retryIndex === retryQuestions.length - 1 ? '完成重做' : '下一题 →';
+            indexIndicator.textContent = `重做: ${retryIndex + 1} / ${retryQuestions.length}`;
+            progressText.textContent = `重做: ${retryIndex + 1} / ${retryQuestions.length}`;
+        } else {
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.textContent = currentIndex === questions.length - 1 ? '完成' : '下一题 →';
+            indexIndicator.textContent = `${currentIndex + 1} / ${questions.length}`;
+            progressText.textContent = `${currentIndex + 1} / ${questions.length}`;
+        }
     }
 
+    function recalcStats() {
+        correctCount = 0;
+        wrongCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (checkedStatus[i] && !hideAnswerMode) {
+                if (evaluateAnswer(i, userAnswers[i])) correctCount++;
+                else wrongCount++;
+            }
+        }
+        updateStatsDisplay();
+    }
+
+    // 检查答案
     checkBtn.addEventListener('click', () => {
-        if (checkedStatus[currentIndex]) return;
-        if (userAnswers[currentIndex] === null) return;
-        checkedStatus[currentIndex] = true;
+        let qIndex = isRetryMode ? retryQuestions[retryIndex] : currentIndex;
+        if (checkedStatus[qIndex]) return;
+        if (userAnswers[qIndex] === null) return;
+        
+        checkedStatus[qIndex] = true;
+        const correct = evaluateAnswer(qIndex, userAnswers[qIndex]);
         
         if (!hideAnswerMode) {
-            const correct = evaluateAnswer(currentIndex, userAnswers[currentIndex]);
             if (correct) {
-                correctCount++;
+                if (!isRetryMode) {
+                    correctCount++;
+                } else {
+                    // 重做模式下答对，从错题本移除
+                    wrongBook = wrongBook.filter(idx => idx !== qIndex);
+                    updateWrongBookUI();
+                    saveData();
+                }
             } else {
-                wrongCount++;
-                addToWrongBook(currentIndex); // 加入错题本
+                if (!isRetryMode) {
+                    wrongCount++;
+                    addToWrongBook(qIndex);
+                }
             }
         }
         updateStatsDisplay();
@@ -749,72 +771,93 @@
         renderQuestion();
     });
 
+    // 下一题
     nextBtn.addEventListener('click', () => {
-        if (currentIndex < questions.length - 1) {
-            currentIndex++;
-            saveData(); // 保存题号
-            renderQuestion();
-        } else {
-            alert(`练习完成！\n正确：${correctCount}，错误：${wrongCount}`);
-        }
-    });
-
-    prevBtn.addEventListener('click', () => {
-        if (currentIndex > 0) {
-            currentIndex--;
-            saveData(); // 保存题号
-            renderQuestion();
-        }
-    });
-
-    toggleAnswerBtn.addEventListener('click', () => {
-        hideAnswerMode = !hideAnswerMode;
-        appContainer.classList.toggle('hidden-answer-mode', hideAnswerMode);
-        if (hideAnswerMode) {
-            toggleAnswerBtn.textContent = '👁️ 显示答案';
-            document.getElementById('disclaimerBanner').querySelector('span').textContent = '纯练习模式：答案已隐藏。点击右侧恢复。';
-            correctCount = 0;
-            wrongCount = 0;
-            updateStatsDisplay();
-        } else {
-            toggleAnswerBtn.textContent = '🔒 隐藏答案';
-            document.getElementById('disclaimerBanner').querySelector('span').textContent = '⚠️ 答案由AI推断，仅供参考。进度自动保存在本地。';
-            recalcStats();
-        }
-        renderQuestion();
-    });
-
-    // ---------------- 错题本视图 ----------------
-    function renderWrongBookList() {
-        if (wrongBook.length === 0) {
-            wrongBookList.innerHTML = '<div class="wrong-empty">🎉 太棒了！当前没有错题。</div>';
-            return;
-        }
-        let html = '';
-        wrongBook.forEach(index => {
-            const q = questions[index];
-            let answerText = '';
-            if (q.type === '单选') {
-                answerText = q.options[q.answer];
-            } else if (q.type === '多选') {
-                answerText = q.answer.map(idx => q.options[idx]).join('； ');
+        if (isRetryMode) {
+            if (retryIndex < retryQuestions.length - 1) {
+                retryIndex++;
+                renderQuestion();
             } else {
-                answerText = q.answer;
+                alert('🎉 错题重做完成！答对的题目已从错题本移除。');
+                exitRetryMode();
             }
-            html += `
-                <div class="wrong-item">
-                    <div class="wrong-info">[${q.chapter}] ${q.type}</div>
-                    <div class="wrong-q">${q.question}</div>
-                    <div class="wrong-ans">参考答案：${answerText}</div>
-                    <div style="text-align: right;">
-                        <button class="secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="removeFromWrongBook(${index}, event)">移除</button>
-                    </div>
-                </div>
-            `;
+        } else {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                saveData();
+                renderQuestion();
+            } else {
+                alert(`练习完成！\n正确：${correctCount}，错误：${wrongCount}`);
+            }
+        }
+    });
+
+    // 上一题
+    prevBtn.addEventListener('click', () => {
+        if (isRetryMode) {
+            if (retryIndex > 0) {
+                retryIndex--;
+                renderQuestion();
+            }
+        } else {
+            if (currentIndex > 0) {
+                currentIndex--;
+                saveData();
+                renderQuestion();
+            }
+        }
+    });
+
+    // 开始重做模式
+    function startRetryMode(isRandom) {
+        if (wrongBook.length === 0) return;
+        
+        // 重置重做相关状态
+        retryQuestions = [...wrongBook];
+        if (isRandom) {
+            // 洗牌算法乱序
+            for (let i = retryQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [retryQuestions[i], retryQuestions[j]] = [retryQuestions[j], retryQuestions[i]];
+            }
+        }
+        
+        // 清理这些题目的历史作答记录，让用户可以重新做
+        retryQuestions.forEach(idx => {
+            userAnswers[idx] = null;
+            checkedStatus[idx] = false;
         });
-        wrongBookList.innerHTML = html;
+        
+        retryIndex = 0;
+        isRetryMode = true;
+        
+        // UI切换
+        modeTag.textContent = isRandom ? '乱序重做' : '顺序重做';
+        modeTag.style.background = '#8b5cf6';
+        exitRetryBtn.style.display = 'inline-flex';
+        switchTab('practice'); // 切回刷题页面
+        
+        renderQuestion();
     }
 
+    // 退出重做模式
+    function exitRetryMode() {
+        isRetryMode = false;
+        modeTag.textContent = '普通版';
+        modeTag.style.background = '#2563eb';
+        exitRetryBtn.style.display = 'none';
+        
+        // 恢复普通模式的统计数据
+        recalcStats();
+        // 清空重做题目池
+        retryQuestions = [];
+        retryIndex = 0;
+        
+        switchTab('wrongbook');
+        renderQuestion();
+    }
+
+    // 切换标签页
     function switchTab(tab) {
         if (tab === 'practice') {
             practiceView.style.display = 'block';
@@ -826,7 +869,6 @@
             wrongbookView.classList.add('active');
             tabPractice.classList.remove('active');
             tabWrongBook.classList.add('active');
-            renderWrongBookList();
         }
     }
 
@@ -835,7 +877,6 @@
     recalcStats();
     updateWrongBookUI();
     renderQuestion();
-    renderWrongBookList();
 </script>
 </body>
 </html>
